@@ -50,10 +50,21 @@ if(preg_match("/\d/",$cadena)) echo "$cadena contiene números <br>";
 else echo "$cadena no contiene números <br>";
 
 // Cadena que empieza por 8 dígitos y termina por una sola letra mayúscula
+// "/^\d{8}[A-Z]$/"
 
 // Termina por letra
+// "/[a-zA-Z]$/"
 
 //Solo números de principio a fin
+// "/^[0-9]+$/"
 
 //Solo vocales
+// "/^[aeiou]+$/"
+
+// Cadena que valide que un número de teléfono
+// Versión samu: El teléfono debe empezar por el dígito 9,6 o 7
+// Versión Abdellah: Añadir el prefijo del número español (+34934343434)
+$cadena = "+34792977666";
+if(preg_match("/^\+34(9|6|7)\d{8}$/",$cadena)) echo "OLEEE";
+else echo "NOOO";
 ?>
