@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {margin: 24px auto; line-height: 1.5; padding: 0 16px; font-family: 'Arial Narrow', Arial, sans-serif;}
+        h2 { margin-top: 36px; border-top: 1px solid #ccc; padding-top: 12px; }
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; }
+        th { background: #eef2fa; }
+        code, pre { background: #f4f4f4; }
+        code { padding: 1px 4px; }
+        pre { padding: 12px; }
+        .bocadillo { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 14px; font-weight: bold; }
+        .verdito { background: #e3f5f3; color: #00736b; }
+        .amarillito { background: #fff3cd; color: #7a5b00; }
+    </style>
+</head>
+<body>
+    <h1>Validación con expresiones regulares</h1>
+
+    <p>Vas a crear <strong>un solo fichero</strong> <code>validaciones.php</code> con <strong>seis formularios</strong>. Cada formulario valida unos datos distintos y usa una de las dos formas de validar que hemos visto.</p>
+
+    <h3>Antes de empezar ten en cuenta lo siguiente :)</h3>
+    <ol>
+        <li>Todos los formularios usan el método POST y se envían al propio fichero.</li>
+        <li>Cada formulario debe llevar un campo oculto para saber cuál se ha enviado y controlar así qué código PHP se ejecuta en cada momento.</li>
+        <li>Si hay errores, el formulario <strong>conserva</strong> lo que escribió el usuario.</li>
+        <li>La página no debe mostrar ningún <em>Warning</em> ni <em>Notice</em>, se envíe el formulario que se envíe.</li>
+        <li>Las validaciones se hacen <b>en PHP</b>. No uses <code>required</code>, <code>pattern</code> ni parecidos: así puedes probar los errores.</li>
+    </ol>
+
+    <h3>La función depurar()</h3>
+    <p>Antes de empezar, crea el fichero <code>recursos/depurar.php</code> con una función <code>depurar($entrada)</code> que quite los espacios del principio y del final, deje <strong>un solo espacio</strong> donde haya varios seguidos y devuelva la cadena limpia.</p>
+    <p>Ejemplo: <code>depurar("&nbsp;&nbsp;Ana&nbsp;&nbsp;&nbsp;&nbsp;María&nbsp;")</code> devuelve <code>"Ana María"</code>.</p>
+    <p>Inclúyela en <code>validaciones.php</code> y úsala para recoger <strong>todos</strong> los campos de texto.</p>
+
+    <h3>Las dos formas de validar</h3>
+    <table>
+        <tr><th>Forma</th><th>Cómo se hace</th><th>Formularios</th></tr>
+        <tr>
+            <td><span class="bocadillo verdito">Variables temporales</span></td>
+            <td>Recoge cada dato en <code>$tmp_campo</code>. Valídalo por niveles con <code>if / else</code>. Si falla, crea <code>$err_campo</code> y muéstralo junto a su campo. Si pasa todos los filtros, crea la variable definitiva <code>$campo</code>. El resultado se muestra solo si existen <strong>todas</strong> las definitivas (<code>isset</code>).</td>
+            <td>1, 2 y 3</td>
+        </tr>
+        <tr>
+            <td><span class="bocadillo amarillito">Array de errores</span></td>
+            <td>Empieza con <code>$errores = []</code>. Cada error que encuentres se guarda con el nombre del campo como clave: <code>$errores["usuario"] = "..."</code>. El resultado se muestra solo si <code>count($errores) == 0</code>; si no, se muestra la lista de errores.</td>
+            <td>4, 5 y 6</td>
+        </tr>
+    </table>
+
+    <h2>Ejercicio 1: Matrícula y código postal<span class="bocadillo verdito">Variables temporales</span></h2>
+    <p>Campos: <code>matricula</code> y <code>cp</code>.</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Matrícula</td><td>
+            Obligatoria. 4 dígitos y 3 letras. Las matrículas españolas no usan vocales, ni Ñ ni Q.<br>
+            Debe aceptarse aunque el usuario la escriba en minúsculas o con espacios o guiones (<code>1234 bcd</code>, <code>1234-BCD</code>) y guardarse como <code>1234BCD</code>.</td></tr>
+        <tr><td>Código postal</td><td>Obligatorio. 5 dígitos. Los dos primeros son la provincia: del <code>01</code> al <code>52</code>.</td></tr>
+    </table>
+    <p>Si todo es correcto: <em>"Matrícula 1234BCD registrada en el código postal 29010"</em>.</p>
+    <p>Pruebas: <code>1234 bcd</code> ✓ · <code>1234ABC</code> ✗ (lleva vocal) · <code>123BCD</code> ✗ · CP <code>29010</code> ✓ · <code>53000</code> ✗ · <code>00123</code> ✗</p>
+
+    <h2>Ejercicio 2: Teléfono y DNI <span class="bocadillo verdito">Variables temporales</span></h2>
+    <p>Campos: <code>telefono</code> y <code>dni</code>.</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Teléfono</td><td>
+            Obligatorio. Puede empezar por <code>+34</code> (opcional) y después lleva 9 dígitos, el primero un 6, 7, 8 o 9. Se aceptan espacios y guiones entre los números.<br>
+            Muéstralo en grupos de 3: <code>612 345 678</code>.</td></tr>
+        <tr><td>DNI</td><td>
+            Obligatorio. 8 dígitos y una letra. Se acepta la letra en minúscula y con espacios o guiones.<br>
+            <strong>Para pros:</strong> comprueba que la letra es correcta. Así se calcula: divide el número entre 23 y quédate con el resto (de 0 a 22). La letra correcta es la que ocupa esa posición en la cadena <code>"TRWAGMYFPDXBNJZSQVHLCKE"</code>, empezando a contar en 0. Por ejemplo, para <code>12345678</code> el resto es 14 y la letra es la <code>Z</code>.</td></tr>
+    </table>
+    <p>Aquí tienes ejemplos: <code>612-34-56-78</code> ✓ --  <code>+34 912345678</code> ✓ --  <code>512345678</code> ✗ --  DNI <code>12345678z</code> ✓ --  <code>12345678A</code> ✗ (letra incorrecta) --  <code>1234567Z</code> ✗</p>
+
+    <h2>Ejercicio 3: Nombre completo e IBAN <span class="bocadillo verdito">Variables temporales</span></h2>
+    <p>Campos: <code>nombre</code> e <code>iban</code>.</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Nombre completo</td><td>
+            Obligatorio. Entre 2 y 60 caracteres. Solo letras y un espacio entre palabras. Supón que el nombre no lleva tildes ni ñ.</td></tr>
+        <tr><td>IBAN</td><td>
+            Obligatorio. <code>ES</code> seguido de 22 dígitos (solo comprobamos el formato). Se acepta en minúsculas y con espacios.<br>
+            Muéstralo en mayúsculas y en grupos de 4: <code>ES91 2100 0418 4502 0005 1332</code>.</td></tr>
+    </table>
+    <p>Pruebas: <code>&nbsp;&nbsp;Ana&nbsp;&nbsp;&nbsp;Lopez&nbsp;</code> ✓ → <em>Ana Lopez</em> -- <code>Ana2</code> ✗ -- IBAN <code>es91 2100 0418 4502 0005 1332</code> ✓ -- <code>FR1420041010050500013M02606</code> ✗</p>
+
+    <h2>Ejercicio 4: Registro de usuario <span class="bocadillo amarillito">Array de errores</span></h2>
+    <p>Campos: <code>usuario</code>, <code>email</code>, <code>contrasena</code> y <code>repetir</code>.</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Usuario</td><td>Obligatorio. Entre 4 y 20 caracteres: letras minúsculas, números y guion bajo. Debe empezar por una letra.</td></tr>
+        <tr><td>Email</td><td>Obligatorio y con formato de email válido.</td></tr>
+        <tr><td>Contraseña</td><td>Obligatoria. Mínimo 8 caracteres, con al menos una mayúscula, una minúscula, un número y un carácter especial de <code>@$!%*?&amp;</code>. Los espacios forman parte de la contraseña: no se le quitan.</td></tr>
+        <tr><td>Repetir</td><td>Debe ser igual que la contraseña.</td></tr>
+    </table>
+    <p>Si todo es correcto: <em>"Usuario ana_23 registrado con el correo ana@example.com"</em>. (En un entorno real es muy muy improbable que aparezca la contraseña introducida por temas de seguridad)</p>
+
+    <h2>Ejercicio 5: Fecha de nacimiento <span class="bocadillo amarillito">Array de errores</span></h2>
+    <p>Campos: <code>fecha</code> (texto) y <code>edad_minima</code> (<code>select</code> con 14, 16 y 18).</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Fecha</td><td>
+            Obligatoria. Formato <code>DD/MM/AAAA</code>.<br>
+            Además, la fecha debe existir: <code>31/02/2010</code> tiene el formato correcto, pero no existe. PHP tiene la función <code>checkdate($mes, $dia, $anno)</code> para comprobarlo.<br>
+            No puede ser posterior a hoy.</td></tr>
+        <tr><td>Edad mínima</td><td>Obligatoria. Lista blanca: solo 14, 16 o 18.</td></tr>
+    </table>
+    <p>Si todo es correcto, muestra la fecha en los formatos <code>DD/MM/AAAA</code> y <code>AAAA-MM-DD</code> y si cumple la edad mínima. Para calcular la edad basta con restar los años (no hace falta afinar con el día y el mes).</p>
+
+    <h2>Ejercicio 6: Comentario limpio <span class="bocadillo amarillito">Array de errores</span></h2>
+    <p>Campos: <code>autor</code> y <code>comentario</code> (<code>textarea</code>).</p>
+    <table>
+        <tr><th>Campo</th><th>Reglas</th></tr>
+        <tr><td>Autor</td><td>Obligatorio. Entre 3 y 30 caracteres: letras, números, espacios y guion bajo.</td></tr>
+        <tr><td>Comentario</td><td>
+            Antes de validarlo, límpialo en este orden:
+            <ol>
+                <li>quita las etiquetas HTML;</li>
+                <li>cambia por <code>***</code> las palabras del array <code>$prohibidas = ["misogino", "heterofragil", "xenofobo"]</code>, estén en mayúsculas o en minúsculas. Si se añade una palabra al array, debe censurarse sin cambiar nada más del código;</li>
+                <li>aplica <code>depurar()</code>.</li>
+            </ol>
+            El comentario resultante es obligatorio y debe tener entre 10 y 200 caracteres.</td></tr>
+    </table>
+    <p>Si todo es correcto, muestra el comentario original y el limpio. Ejemplo: <code>&lt;b&gt;Hola&lt;/b&gt;&nbsp;&nbsp;&nbsp;no seas&nbsp;&nbsp;XENOFOBO</code> → <em>Hola no seas ***</em></p>
+</body>
+</html>
