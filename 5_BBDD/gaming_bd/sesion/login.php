@@ -15,7 +15,10 @@
     require "conexion.php";
 
     
-
+    if(isset($_SESSION["usuario"])){
+        header("Location: ../ficheros/index.php");
+        exit();
+    }
     $usuario = "";
     
     if($_SERVER["REQUEST_METHOD"] == "POST"){
@@ -74,7 +77,16 @@
         -->
         <div class="row justify-content-center">
             <div class="col-md-6 col-lg-4">
-                <h1 class="text-center mb-4">Iniciar sesión</h1>
+                <h1 class="text-center mb-4">Metacritic</h1>
+                <?php
+                if(isset($_GET["registrado"])){
+                ?>
+                <div class="alert alert-success">
+                    <?= "Registro completado correctamente" ?>
+                </div>
+                <?php
+                }
+                ?>
                 <form action="" method="post">
                     <div class="mb-3">
                         <label class="form-label">Usuario</label>
