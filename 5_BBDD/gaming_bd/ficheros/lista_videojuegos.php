@@ -42,7 +42,7 @@
             </tr>
             <?php
                 }
-                var_dump($fila);
+                //var_dump($fila);
             ?>
         </tbody>
     </table>
